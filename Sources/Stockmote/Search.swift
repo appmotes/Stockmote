@@ -23,7 +23,8 @@ enum SearchItem: Identifiable {
 /// then adds to that list. "+ Ny watchliste" makes a new list.
 ///
 /// Stocks and indices are found among those the app knows (the indices'
-/// members and Nasdaq's US screener); funds through the fund search
+/// members and Nasdaq's US screener), plus stocks Yahoo's search knows and
+/// the app doesn't (a new listing); funds through the fund search
 /// (Yahoo, iShares, Vanguard, Xtrackers, Amundi, Nordnet …). A fund's
 /// holdings are loaded before it goes in a list, so it can be opened as a
 /// map; a bond fund goes in too, with its own price and no map.
@@ -59,7 +60,7 @@ struct SearchDialog: View {
         if !indices.isEmpty {
             sections.append((tr("Indeks", "Indices"), Array(indices.prefix(text.isEmpty ? 20 : 4)).map(SearchItem.index)))
         }
-        let stocks = market.search(query, limit: 7)
+        let stocks = market.search(query, limit: 7, online: picker.stocks)
         if !stocks.isEmpty { sections.append((tr("Aktier", "Stocks"), stocks.map(SearchItem.stock))) }
         if !picker.results.isEmpty { sections.append((tr("Fonde", "Funds"), picker.results.map(SearchItem.fund))) }
         return sections
@@ -264,6 +265,7 @@ struct SearchDialog: View {
                 } onNew: {
                     menuFor = nil
                     if let fund { picker.keepLoaded(fund.symbol) }
+                    rememberStock(item)
                     app.dialog = .newWatchlist(items: [item])
                 }
             }
@@ -313,6 +315,7 @@ struct SearchDialog: View {
             app.dialog = nil
             app.openIndex(index.id)
         case .stock(let info):
+            market.remember(info)
             app.dialog = nil
             app.openStock(info.symbol)
         case .fund(let result):
@@ -332,10 +335,17 @@ struct SearchDialog: View {
         }
     }
 
+    /// A stock found only through Yahoo's search keeps its name once it is in a list.
+    private func rememberStock(_ item: ListItem) {
+        guard item.kind == .stock, let info = picker.stocks.first(where: { $0.symbol == item.symbol }) else { return }
+        market.remember(info)
+    }
+
     /// A fund's holdings are loaded before it goes in (FundPicker); a stock
     /// or an index goes in at once.
     private func add(_ item: ListItem, fund: FundSearchResult?, to list: UUID) {
         guard !lists.contains(item, in: list) else { return }
+        rememberStock(item)
         if let fund {
             picker.add(fund, to: list)
             return

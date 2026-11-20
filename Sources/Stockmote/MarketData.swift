@@ -172,7 +172,13 @@ final class MarketStore: ObservableObject {
 
     private enum Keys {
         static let period = "period"
+        static let foundStocks = "foundStocks"
     }
+
+    /// Stocks found through Yahoo's search that neither Nasdaq's screener nor
+    /// Indices.json knows (a new listing), remembered once opened or added to
+    /// a list, so they keep their name and sector.
+    private var found: [String: StockInfo] = [:]
 
     private let defaults = AppDefaults.store
     private var screenerFetched: Date?
@@ -181,6 +187,22 @@ final class MarketStore: ObservableObject {
 
     private init() {
         period = Period(rawValue: defaults.string(forKey: Keys.period) ?? "") ?? .day
+        if let data = defaults.data(forKey: Keys.foundStocks),
+           let saved = try? JSONDecoder().decode([String: StockInfo].self, from: data) {
+            found = saved
+        }
+    }
+
+    /// A stock known from elsewhere — Nasdaq's screener or Indices.json.
+    func knows(_ symbol: String) -> Bool {
+        quotes[symbol] != nil || UniverseStore.shared.info[symbol] != nil
+    }
+
+    /// Keeps a stock from Yahoo's search, if the app doesn't know it otherwise.
+    func remember(_ info: StockInfo) {
+        guard !knows(info.symbol), found[info.symbol] != info else { return }
+        found[info.symbol] = info
+        if let data = try? JSONEncoder().encode(found) { defaults.set(data, forKey: Keys.foundStocks) }
     }
 
     // MARK: Lookup
@@ -324,12 +346,15 @@ final class MarketStore: ObservableObject {
                              sector: quote.sector, industry: quote.industry)
         }
         if let info = FundStore.shared.info[symbol] { return info }
+        if let info = found[symbol] { return info }
         return StockInfo(symbol: symbol, name: symbol, sector: tr("Øvrige", "Other"), industry: tr("Øvrige", "Other"))
     }
 
     /// Search for adding a stock: symbols starting with the text first, then
-    /// names containing it.
-    func search(_ text: String, limit: Int = 8) -> [StockInfo] {
+    /// names containing it. `online` is what Yahoo's search found; the ones
+    /// the app doesn't know itself (a new listing) come in too — an exact
+    /// symbol at the top, the rest after the symbols.
+    func search(_ text: String, limit: Int = 8, online: [StockInfo] = []) -> [StockInfo] {
         let query = text.trimmingCharacters(in: .whitespaces).uppercased()
         guard !query.isEmpty else { return [] }
         var exact: [StockInfo] = [], prefix: [StockInfo] = [], named: [StockInfo] = []
@@ -349,10 +374,15 @@ final class MarketStore: ObservableObject {
         for (symbol, info) in UniverseStore.shared.info where quotes[symbol] == nil {
             consider(symbol, info.name)
         }
+        for (symbol, info) in found where !knows(symbol) { consider(symbol, info.name) }
+        let local = Set((exact + prefix + named).map(\.symbol))
+        let new = online.filter { !knows($0.symbol) && !local.contains($0.symbol) }
+        let isExact: (StockInfo) -> Bool = { $0.symbol == query || $0.displaySymbol.uppercased() == query }
         let byCap: (StockInfo, StockInfo) -> Bool = {
             (self.marketCap($0.symbol) ?? 0) > (self.marketCap($1.symbol) ?? 0)
         }
-        return Array((exact + prefix.sorted(by: byCap) + named.sorted(by: byCap)).prefix(limit))
+        return Array((exact + new.filter(isExact) + prefix.sorted(by: byCap) + new.filter { !isExact($0) }
+                      + named.sorted(by: byCap)).prefix(limit))
     }
 
     // MARK: Refresh

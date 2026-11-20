@@ -97,7 +97,9 @@ se *Kurser for danske fonde og Nordnets fonde*) og **gennemsnittet** af en liste
 - **Søg** (⌘K, knappen i værktøjslinjen eller /) er den ene måde at finde og tilføje ting på. Resultaterne kommer i
   tre grupper: **Indeks**, **Aktier** og **Fonde**. Hver række har **+ Liste** — en menu med dine lister, med flueben
   hvor den allerede er, og *Ny liste med …* — og, når en liste er på skærmen, **+ <liste>** (**✓ <liste>** tager den
-  af igen; Retur tilføjer til den liste). Indeks og aktier har **Åbn**. ↑ ↓ vælger, Esc lukker. **+ Ny watchliste**
+  af igen; Retur tilføjer til den liste). Indeks og aktier har **Åbn**. Aktierne kommer fra Nasdaqs liste over
+  amerikanske aktier og indeksenes medlemmer, og fra Yahoos søgning — så en ny børsnotering, som Nasdaqs liste ikke har
+  endnu, kan stadig findes. ↑ ↓ vælger, Esc lukker. **+ Ny watchliste**
   nederst laver en liste og åbner den.
 - **Lister** er dine egne kort: en hvilken som helst blanding af aktier, fonde og indeks — en watchliste eller en
   portefølje (uden antal eller vægte, kun værdipapirerne). Hvert værdipapir er ét felt, alle lige store, farvet efter

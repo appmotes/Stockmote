@@ -712,11 +712,18 @@ final class FundStore: ObservableObject {
     /// the Danish funds Yahoo doesn't know. A fund both know is shown once, with
     /// Yahoo's symbol and Nordnet's id (for the holdings).
     nonisolated static func search(_ text: String) async -> [FundSearchResult] {
+        await searchAll(text).funds
+    }
+
+    /// The same search, and the stocks among Yahoo's answers — so a listing
+    /// too new for Nasdaq's screener (or Indices.json) can still be found.
+    nonisolated static func searchAll(_ text: String) async -> (funds: [FundSearchResult], stocks: [StockInfo]) {
         let query = text.trimmingCharacters(in: .whitespaces)
-        guard query.count >= 2 else { return [] }
-        async let yahoo = yahooSearch(query)
+        guard query.count >= 2 else { return ([], []) }
+        async let yahoo = YahooSearch.quotes(query, count: 15)
         async let nordnet = Nordnet.search(query)
-        var results = await yahoo
+        let quotes = await yahoo ?? []
+        var results = funds(in: quotes)
         let fromNordnet = await nordnet
         // The same fund: the same symbol, or the same name (Yahoo knows some of
         // Nordnet's funds by Morningstar id, "0P000134KA.CO").
@@ -728,17 +735,35 @@ final class FundStore: ObservableObject {
         }
         let extra = fromNordnet.filter { found in !results.contains { same($0, found) } }
         // Room for Nordnet's results among the eight the dialog shows.
-        return Array(results.prefix(extra.isEmpty ? 15 : max(3, 8 - extra.count))) + extra
+        return (Array(results.prefix(extra.isEmpty ? 15 : max(3, 8 - extra.count))) + extra, stocks(in: quotes))
     }
 
-    nonisolated private static func yahooSearch(_ query: String) async -> [FundSearchResult] {
-        guard let quotes = await YahooSearch.quotes(query, count: 15) else { return [] }
-        return quotes.compactMap { quote in
+    nonisolated private static func funds(in quotes: [YahooSearch.Quote]) -> [FundSearchResult] {
+        quotes.compactMap { quote in
             let isFund = quote.quoteType == "ETF" || quote.quoteType == "MUTUALFUND"
                 || (quote.quoteType == "EQUITY" && looksLikeFund(quote.name))
             guard isFund else { return nil }
             return FundSearchResult(symbol: quote.symbol, name: quote.name, kind: quote.quoteType ?? "",
                                     exchange: quote.exchangeName ?? quote.exchange ?? "")
+        }
+    }
+
+    /// Stocks on their home exchange: not OTC, not a regional German copy,
+    /// and one listing per company — Yahoo's first, its main one ("ANT", not
+    /// the Swiss "ANT.SW").
+    nonisolated private static func stocks(in quotes: [YahooSearch.Quote]) -> [StockInfo] {
+        var names: Set<String> = []
+        return quotes.compactMap { quote in
+            guard quote.quoteType == "EQUITY", !looksLikeFund(quote.name), quote.exchange != "PNK",
+                  names.insert(quote.name.lowercased()).inserted else { return nil }
+            let suffix = quote.symbol.contains(".") ? String(quote.symbol.split(separator: ".").last ?? "") : ""
+            guard suffix.isEmpty || YahooSearch.primarySuffixes.contains(suffix) else { return nil }
+            // Yahoo writes "BRK-B"; the app, like Nasdaq, "BRK.B".
+            let symbol = suffix.isEmpty ? quote.symbol.replacingOccurrences(of: "-", with: ".") : quote.symbol
+            return StockInfo(symbol: symbol, name: quote.name,
+                             sector: YahooSearch.gicsSector(quote.sector),
+                             industry: (quote.industry ?? "Øvrige").replacingOccurrences(of: "—", with: " – "),
+                             currency: YahooSearch.currency(for: symbol))
         }
     }
 

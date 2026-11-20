@@ -98,7 +98,8 @@ an indicative value is not averaged in.
 - **Search** (⌘K, the button in the toolbar, or /) is the one way to find and add things. The results come in three
   groups: **Indices**, **Stocks** and **Funds**. Every row has **+ List** — a menu of your lists with a tick where it
   is already, and *New list with …* — and, when a list is on screen, **+ <list>** (**✓ <list>** takes it off
-  again; Return adds to that list). Indices and stocks have **Open**. ↑ ↓ choose, Esc closes. **+ New watchlist** at
+  again; Return adds to that list). Indices and stocks have **Open**. Stocks come from Nasdaq's list of US stocks and
+  the indices' members, and from Yahoo's search — so a new listing Nasdaq's list doesn't have yet can still be found. ↑ ↓ choose, Esc closes. **+ New watchlist** at
   the bottom makes a list and opens it.
 - **Lists** are your own maps: any mix of stocks, funds and indices — a watchlist, or a portfolio (no quantities or
   weights, just the securities). Each item is one tile, all the same size, coloured by the item's own change: the

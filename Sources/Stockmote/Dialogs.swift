@@ -227,6 +227,8 @@ final class FundPicker: ObservableObject {
 
     @Published var query = ""
     @Published private(set) var results: [FundSearchResult] = []
+    /// Stocks from the same search, for those the app doesn't know itself.
+    @Published private(set) var stocks: [StockInfo] = []
     @Published private(set) var searching = false
     @Published private(set) var selected: FundSearchResult?
     @Published private(set) var phase: Phase = .idle
@@ -247,6 +249,7 @@ final class FundPicker: ObservableObject {
         let text = query.trimmingCharacters(in: .whitespaces)
         guard text.count >= 2 else {
             results = []
+            stocks = []
             searched = nil
             searching = false
             return
@@ -257,10 +260,11 @@ final class FundPicker: ObservableObject {
             guard !Task.isCancelled else { return }
         }
         searching = true
-        let found = await FundStore.search(text)
+        let found = await FundStore.searchAll(text)
         searching = false
         guard !Task.isCancelled else { return }
-        results = Array(found.prefix(8))
+        results = Array(found.funds.prefix(8))
+        stocks = found.stocks
         searched = text
     }
 
@@ -370,6 +374,7 @@ final class FundPicker: ObservableObject {
         resolving = nil
         query = ""
         results = []
+        stocks = []
         searching = false
         selected = nil
         phase = .idle
