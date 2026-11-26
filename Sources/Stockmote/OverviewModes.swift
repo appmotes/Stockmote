@@ -61,6 +61,23 @@ extension OverviewKind {
     }
 }
 
+/// The right-click menu of a card or a table row: open, and for a list
+/// rename and delete.
+struct OverviewMenu: View {
+    let kind: OverviewKind
+
+    var body: some View {
+        Button(tr("Åbn", "Open")) { kind.open() }
+        if case .watchlist(let id) = kind {
+            Button(tr("Omdøb …", "Rename …")) { AppState.shared.dialog = .renameWatchlist(id) }
+            Divider()
+            Button(tr("Slet \(kind.name)", "Delete \(kind.name)"), role: .destructive) {
+                AppState.shared.removeWatchlist(id)
+            }
+        }
+    }
+}
+
 // MARK: - Daily lines
 
 /// One card's course over the range in closes by date: the change in percent
@@ -465,6 +482,7 @@ private struct TableRow: View {
         .contentShape(Rectangle())
         .onHover { isHovering = $0 }
         .onTapGesture { kind.open() }
+        .contextMenu { OverviewMenu(kind: kind) }
         .help(tr("Åbn \(kind.name)", "Open \(kind.name)"))
     }
 

@@ -57,7 +57,7 @@ se *Kurser for danske fonde og Nordnets fonde*) og **gennemsnittet** af en liste
   vinduet lukkes, kører appen videre i menubaren eller Dock, og et klik på dock-ikonet henter vinduet frem igen. ⌘Q
   afslutter. Vinduet åbner ved start (**Åbn vindue ved start**, slået til som standard), men ikke når Stockmote
   starter ved login: så venter den stille i menubaren.
-- **Menuer.** Stockmote (Om, Indstillinger … ⌘,, Skjul, Afslut), Arkiv (Åbn vindue ⌘O, Ny watchliste ⌘N, Søg … ⌘K,
+- **Menuer.** Stockmote (Om, Indstillinger … ⌘,, Skjul, Afslut), Arkiv (Åbn vindue ⌘O, Ny watchliste ⌘N, Omdøb watchliste … for den åbne liste, Søg … ⌘K,
   Luk vindue ⌘W), Rediger, Vis (de ti tidsrum på ⌥⌘1 … ⌥⌘9 og ⌥⌘0, Vis som liste ⌘L — Næste visning på
   overblikket —, Overblik ⌘0, Handelstider på
   overblikket, Tilbage ⌘[,
@@ -74,7 +74,7 @@ se *Kurser for danske fonde og Nordnets fonde*) og **gennemsnittet** af en liste
   - **Tabel** — én række pr. liste og indeks (i Mine, USA og Europa) og én kolonne pr. tidsrum, 1D til Alt. Hvert
     felt er rækkens eget tal — indeksets eller listens gennemsnit — farvet som kortet for det tidsrum.
     Tabellen har alle tidsrum, så tidsvælgeren er skjult, mens den vises. Klik på et tidsrum for at sortere alle rækker efter det, bedst først; klik igen for
-    afsnittene. Klik på en række for at åbne den. Peger man på et felt, står der hvordan det er målt, og hvor det
+    afsnittene. Klik på en række for at åbne den; højreklik på en listes række for at omdøbe eller slette den. Peger man på et felt, står der hvordan det er målt, og hvor det
     kommer fra.
   - **Mod indeks** — hvert kort som forskellen til ét indeks, du vælger over dem (S&P 500 indtil du vælger et
     andet), i procentpoint: kortets eget tal minus indeksets over samme tidsrum, grønt over 0 (bedre end indekset),
@@ -109,7 +109,8 @@ se *Kurser for danske fonde og Nordnets fonde*) og **gennemsnittet** af en liste
   portefølje › VWCE › Information Technology`), og pilen og Esc fører tilbage til den. Listens tal er gennemsnittet
   med lige vægt af værdipapirernes egne tal, mærket **gennemsnit**. Tilføj med **+ Liste** i søgningen, på aktiens
   side eller i et felts højrekliksmenu; højreklik på et felt i en liste for at fjerne det (med Fortryd). Højreklik på
-  en listes kort → **Omdøb …**; ✕ eller højreklik sletter den (med Fortryd). Der er ikke længere favoritter: ved
+  en listes kort eller tabelrække → **Omdøb …**, eller åbn listen og vælg Arkiv → **Omdøb watchliste …**; ✕ eller
+  højreklik sletter den (med Fortryd). Der er ikke længere favoritter: ved
   første start efter den ændring flyttes favoritaktierne og de fonde der var tilføjet under Mine én gang over i en
   liste der hedder **Favoritter**, og det gamle lager fjernes.
 - **Fonde.** Skriv navn eller ticker på en ETF eller indeksfond i søgningen (`SPY`, `VWCE`, `XDWD`, `iShares Core MSCI

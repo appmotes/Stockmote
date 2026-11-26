@@ -63,6 +63,7 @@ final class MainMenu: NSObject, NSMenuItemValidation {
         menu.addItem(item(tr("Åbn vindue", "Open Window"), #selector(openWindow), "o"))
         menu.addItem(.separator())
         menu.addItem(item(tr("Ny watchliste …", "New Watchlist…"), #selector(newWatchlist), "n"))
+        menu.addItem(item(tr("Omdøb watchliste …", "Rename Watchlist…"), #selector(renameWatchlist)))
         menu.addItem(item(tr("Søg …", "Search…"), #selector(search), "k"))
         menu.addItem(.separator())
         menu.addItem(item(tr("Luk vindue", "Close Window"), #selector(NSWindow.performClose(_:)), "w", system: true))
@@ -152,6 +153,8 @@ final class MainMenu: NSObject, NSMenuItemValidation {
         case #selector(toggleReplay):
             item.state = ReplayStore.shared.isActive ? .on : .off
             return AppState.shared.isMap
+        case #selector(renameWatchlist):
+            return openWatchlist != nil
         case #selector(goBack):
             return AppState.shared.screen != .overview
         case #selector(toggleTheme):
@@ -180,6 +183,18 @@ final class MainMenu: NSObject, NSMenuItemValidation {
     @objc private func openWindow() { MainWindow.shared.show() }
     @objc private func newWatchlist() { present(.newWatchlist(items: [])) }
     @objc private func search() { present(.search) }
+    @objc private func renameWatchlist() {
+        guard let id = openWatchlist else { return }
+        present(.renameWatchlist(id))
+    }
+
+    /// The watchlist whose map is on screen, if any.
+    private var openWatchlist: UUID? {
+        let app = AppState.shared
+        guard app.screen == .map, app.tab == .watchlists, let id = app.watchlistID,
+              ListsStore.shared.watchlist(id) != nil else { return nil }
+        return id
+    }
 
     /// Dialogs live inside the main window, which is opened first.
     private func present(_ dialog: PanelDialog) {

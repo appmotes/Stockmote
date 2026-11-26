@@ -58,7 +58,7 @@ an indicative value is not averaged in.
   window does not quit — the app stays in the menu bar or the Dock, and clicking the Dock icon brings the window back.
   ⌘Q quits. The window opens at launch (**Open window at launch**, on by default), but not when Stockmote opens at
   login: then it waits quietly in the menu bar.
-- **Menus.** Stockmote (About, Settings… ⌘,, Hide, Quit), File (Open Window ⌘O, New Watchlist ⌘N, Search… ⌘K,
+- **Menus.** Stockmote (About, Settings… ⌘,, Hide, Quit), File (Open Window ⌘O, New Watchlist ⌘N, Rename Watchlist… for the open list, Search… ⌘K,
   Close Window ⌘W), Edit, View (the ten time ranges on ⌥⌘1 … ⌥⌘9 and ⌥⌘0, Show as List ⌘L — Next View on the
   overview —, Overview ⌘0, Trading
   Hours on Overview, Back ⌘[,
@@ -75,7 +75,7 @@ an indicative value is not averaged in.
   - **Table** — one row per list and index (in Mine, United States and Europe) and one column per range, 1D to All.
     Each cell is that row's own figure — the index's, or a list's average — coloured as the map for that range.
     The table has every range, so the period picker is hidden while it shows. Click a range to sort every row by it, best first; click it again for the
-    sections. Click a row to open it. Pointing at a cell says how it is measured and where it came from.
+    sections. Click a row to open it; right-click a list's row to rename or delete it. Pointing at a cell says how it is measured and where it came from.
   - **Against an index** — every card as its difference to one index you choose above them (S&P 500 until you
     pick another), in percentage points: the card's own figure minus the index's over the same range, green
     above 0 (better than the index), red below. The line shows how the difference went over the range, from
@@ -108,8 +108,8 @@ an indicative value is not averaged in.
   index its map; the breadcrumb then runs through the list (`Overview › My portfolio › VWCE › Information
   Technology`) and the chevron and Esc lead back to it. The list's figure is the equal-weight average of its items'
   own figures, marked **average**. Add with **+ List** in the search, on the stock page or in a tile's right-click
-  menu; right-click a tile in a list to remove it (with Undo). Right-click a list's card → **Rename …**; ✕ or
-  right-click deletes it (with Undo). There are no favourites any more: on the first launch after that change, the
+  menu; right-click a tile in a list to remove it (with Undo). Right-click a list's card or table row → **Rename …**, or open the list and
+  choose File → **Rename Watchlist…**; ✕ or right-click deletes it (with Undo). There are no favourites any more: on the first launch after that change, the
   favourite stocks and the funds that were added under Mine move once into a list named **Favoritter**, and the old
   storage is removed.
 - **Funds.** Type the name or ticker of an ETF or index fund in the search (`SPY`, `VWCE`, `XDWD`, `iShares Core

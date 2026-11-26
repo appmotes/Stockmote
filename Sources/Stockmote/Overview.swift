@@ -222,7 +222,7 @@ private struct OverviewCard: View {
         .onTapGesture { open() }
         .onHover { isHovering = $0 }
         .help(help)
-        .contextMenu { menu }
+        .contextMenu { OverviewMenu(kind: kind) }
     }
 
     /// "+3,2 % − +0,5 % mod S&P 500": how the difference is made.
@@ -284,14 +284,6 @@ private struct OverviewCard: View {
         if case .watchlist(let id) = kind { app.removeWatchlist(id) }
     }
 
-    @ViewBuilder private var menu: some View {
-        Button(tr("Åbn", "Open")) { open() }
-        if case .watchlist(let id) = kind {
-            Button(tr("Omdøb …", "Rename …")) { app.dialog = .renameWatchlist(id) }
-            Divider()
-            Button(removeTitle, role: .destructive) { remove() }
-        }
-    }
 }
 
 /// One tile of a card's small map.
